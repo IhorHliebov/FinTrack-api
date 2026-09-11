@@ -1,7 +1,8 @@
 spring:
   data:
     mongodb:
-      uri: ${SPRING_DATA_MONGODB_URI:mongodb://IhorHliebov:password@localhost:27017/jwt_security?authSource=admin}
+      uri: ${SPRING_DATA_MONGODB_URI:mongodb://IhorHliebov:password@localhost:27017/?authSource=admin}
+      database: jwt_security
   application:
     name: fintrack-api
 
