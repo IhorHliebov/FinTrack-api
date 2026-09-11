@@ -17,7 +17,16 @@ import java.util.function.Function;
 @Service
 public class JwtService {
 
-    private static final String SECRET_KEY = "ea991e2bec4177a673cd8f0432de057daf1d3ad8fbaa7454b952e880ef78d7cb";
+    private static final String SECRET_KEY = resolveSecretKey();
+
+    private static String resolveSecretKey() {
+        String envSecret = System.getenv("JWT_SECRET");
+        if (envSecret != null && !envSecret.isBlank()) {
+            return envSecret;
+        }
+        // Локальная разработка — не используйте этот ключ в production
+        return "ea991e2bec4177a673cd8f0432de057daf1d3ad8fbaa7454b952e880ef78d7cb";
+    }
 
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);

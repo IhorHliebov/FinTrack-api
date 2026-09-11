@@ -1,4 +1,9 @@
 spring:
   data:
     mongodb:
-      uri: mongodb://IhorHliebov:password@localhost:27017/jwt_security?authSource=admin
+      uri: ${SPRING_DATA_MONGODB_URI:mongodb://IhorHliebov:password@localhost:27017/jwt_security?authSource=admin}
+  application:
+    name: fintrack-api
+
+server:
+  port: ${PORT:8080}
