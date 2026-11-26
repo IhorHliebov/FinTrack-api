@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -64,12 +65,14 @@ public class BudgetsServiceImpl implements BudgetsService {
 
     @Override
     public BudgetDTO getBudgetForMonth(int year, int month) {
-
-        LocalDate monthStart = LocalDate.of(year, month, 1);
-
-        Budget budget = budgetRepository.findFirstByDateOrderByIdDesc(monthStart)
+        return findBudgetForMonth(year, month)
                 .orElseThrow(() -> new RuntimeException("Budget not found for " + year + "-" + month));
+    }
 
-        return BudgetDTO.fromEntity(budget);
+    @Override
+    public Optional<BudgetDTO> findBudgetForMonth(int year, int month) {
+        LocalDate monthStart = LocalDate.of(year, month, 1);
+        return budgetRepository.findFirstByDateOrderByIdDesc(monthStart)
+                .map(BudgetDTO::fromEntity);
     }
 }

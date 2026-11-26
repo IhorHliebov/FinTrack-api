@@ -32,7 +32,7 @@ public class WorkServiceImpl implements WorkService {
         LocalDate from = ym.atDay(1);
         LocalDate to = ym.atEndOfMonth();
 
-        BudgetDTO budget = budgetsService.getBudgetForMonth(year, month);
+        BudgetDTO budget = budgetsService.findBudgetForMonth(year, month).orElse(null);
 
         List<Transaction> transactions = transactionsRepository.findByDateBetween(from, to);
 
@@ -53,9 +53,9 @@ public class WorkServiceImpl implements WorkService {
             }
         }
 
-        BigDecimal dailyBudget = budget.getDailyBudget() == null ? BigDecimal.ZERO : budget.getDailyBudget();
-        BigDecimal actualBalance = budget.getActualBalance() == null ? BigDecimal.ZERO : budget.getActualBalance();
-        BigDecimal monthIncomeFromBudget = budget.getMonthIncome() == null ? BigDecimal.ZERO : budget.getMonthIncome();
+        BigDecimal dailyBudget = budget == null || budget.getDailyBudget() == null ? BigDecimal.ZERO : budget.getDailyBudget();
+        BigDecimal actualBalance = budget == null || budget.getActualBalance() == null ? BigDecimal.ZERO : budget.getActualBalance();
+        BigDecimal monthIncomeFromBudget = budget == null || budget.getMonthIncome() == null ? BigDecimal.ZERO : budget.getMonthIncome();
 
         BigDecimal todayCanSpend = dailyBudget.subtract(spentToday);
         if (todayCanSpend.compareTo(BigDecimal.ZERO) < 0) {
