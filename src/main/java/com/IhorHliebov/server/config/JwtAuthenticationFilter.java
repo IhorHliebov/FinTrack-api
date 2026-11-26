@@ -29,6 +29,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String path = request.getServletPath();
 
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) return true;
+        if ("/api/v1/auth/delete-account".equals(path)) return false;
 
         return path.startsWith("/api/v1/auth/")
                 || path.startsWith("/api/v1/register/")

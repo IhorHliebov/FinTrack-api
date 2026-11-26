@@ -7,9 +7,12 @@ import com.IhorHliebov.server.controller.users.RegisterRequest;
 import com.IhorHliebov.server.model.users.Role;
 import com.IhorHliebov.server.model.users.User;
 import com.IhorHliebov.server.repository.users.UsersRepository;
+import com.IhorHliebov.server.service.settings.SettingsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +24,7 @@ public class AuthenticationService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
+    private final SettingsService settingsService;
 
     public AuthenticationResponse register(RegisterRequest request) {
         if (repository.findByEmail(request.getEmail()).isPresent()) {
@@ -52,5 +56,18 @@ public class AuthenticationService {
         return AuthenticationResponse.builder()
                 .token(jwtToken)
                 .build();
+    }
+
+    public void deleteCurrentAccount() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || auth.getName() == null || auth.getName().isBlank()) {
+            throw new IllegalArgumentException("Not authenticated");
+        }
+
+        var user = repository.findByEmail(auth.getName())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        settingsService.resetLocalData();
+        repository.delete(user);
     }
 }

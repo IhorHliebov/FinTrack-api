@@ -3,7 +3,10 @@ package com.IhorHliebov.server.service.settings.impl;
 import com.IhorHliebov.server.dto.settings.ChangePasswordRequestDTO;
 import com.IhorHliebov.server.dto.settings.SettingsDTO;
 import com.IhorHliebov.server.model.settings.Settings;
+import com.IhorHliebov.server.repository.budgets.BudgetsRepository;
+import com.IhorHliebov.server.repository.reports.ReportRepository;
 import com.IhorHliebov.server.repository.settings.SettingsRepository;
+import com.IhorHliebov.server.repository.transactions.TransactionsRepository;
 import com.IhorHliebov.server.service.settings.SettingsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +19,15 @@ public class SettingsServiceImpl implements SettingsService {
 
     @Autowired
     private SettingsRepository settingsRepository;
+
+    @Autowired
+    private BudgetsRepository budgetsRepository;
+
+    @Autowired
+    private TransactionsRepository transactionsRepository;
+
+    @Autowired
+    private ReportRepository reportRepository;
 
     public Settings getSettings() {
         return settingsRepository.findById(SETTINGS_ID)
@@ -38,5 +50,8 @@ public class SettingsServiceImpl implements SettingsService {
     }
 
     public void resetLocalData() {
+        budgetsRepository.deleteAll();
+        transactionsRepository.deleteAll();
+        reportRepository.deleteAll();
     }
 }
