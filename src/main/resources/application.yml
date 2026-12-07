@@ -10,3 +10,12 @@ server:
   port: ${PORT:8080}
   error:
     include-message: always
+
+fintrack:
+  public-url: ${APP_PUBLIC_URL:https://fintrack.life}
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    from: ${MAIL_FROM:}

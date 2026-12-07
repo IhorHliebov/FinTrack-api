@@ -26,6 +26,18 @@ public class AuthenticationController {
         return ResponseEntity.ok(service.authenticate(request));
     }
 
+    @PostMapping("/forgot-password")
+    public ResponseEntity<Void> forgotPassword(@RequestBody ForgotPasswordRequest request) {
+        service.requestPasswordReset(request.email());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Void> resetPassword(@RequestBody ResetPasswordRequest request) {
+        service.resetPassword(request.token(), request.password());
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping("/delete-account")
     public ResponseEntity<Void> deleteAccount() {
         service.deleteCurrentAccount();
