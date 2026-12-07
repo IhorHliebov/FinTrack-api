@@ -2,7 +2,10 @@ package com.IhorHliebov.server.controller.settings;
 
 import com.IhorHliebov.server.dto.settings.ChangePasswordRequestDTO;
 import com.IhorHliebov.server.dto.settings.SettingsDTO;
+import com.IhorHliebov.server.dto.settings.UpdateProfileRequest;
+import com.IhorHliebov.server.dto.settings.UserInfoResponse;
 import com.IhorHliebov.server.model.settings.Settings;
+import com.IhorHliebov.server.service.AuthenticationService;
 import com.IhorHliebov.server.service.settings.SettingsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +18,9 @@ public class SettingsRestController {
 
     @Autowired
     private SettingsService settingsService;
+
+    @Autowired
+    private AuthenticationService authenticationService;
 
     @GetMapping("/find-all") //TODO:change url in UI
     public ResponseEntity<SettingsDTO> getSettings() {
@@ -32,6 +38,16 @@ public class SettingsRestController {
     public ResponseEntity<Void> changePassword(@RequestBody ChangePasswordRequestDTO dto) {
         settingsService.changePassword(dto);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/current-user")
+    public ResponseEntity<UserInfoResponse> currentUser() {
+        return ResponseEntity.ok(authenticationService.currentUser());
+    }
+
+    @PutMapping("/profile")
+    public ResponseEntity<UserInfoResponse> updateProfile(@RequestBody UpdateProfileRequest request) {
+        return ResponseEntity.ok(authenticationService.updateFirstName(request.firstName()));
     }
 
     @PostMapping("/reset-local-data")

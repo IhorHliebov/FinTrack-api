@@ -6,8 +6,8 @@ import com.IhorHliebov.server.controller.users.AuthenticationResponse;
 import com.IhorHliebov.server.controller.users.RegisterRequest;
 import com.IhorHliebov.server.model.users.Role;
 import com.IhorHliebov.server.model.users.User;
+import com.IhorHliebov.server.dto.settings.UserInfoResponse;
 import com.IhorHliebov.server.repository.users.UsersRepository;
-import com.IhorHliebov.server.service.settings.SettingsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -24,7 +24,6 @@ public class AuthenticationService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
-    private final SettingsService settingsService;
 
     public AuthenticationResponse register(RegisterRequest request) {
         if (repository.findByEmail(request.getEmail()).isPresent()) {
@@ -67,7 +66,32 @@ public class AuthenticationService {
         var user = repository.findByEmail(auth.getName())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        settingsService.resetLocalData();
         repository.delete(user);
+    }
+
+    public UserInfoResponse currentUser() {
+        var user = currentAccount();
+        return new UserInfoResponse(user.getId(), user.getFirstName(), user.getEmail(), false);
+    }
+
+    public UserInfoResponse updateFirstName(String firstName) {
+        String name = firstName == null ? "" : firstName.trim();
+        if (name.length() < 2) {
+            throw new IllegalArgumentException("Name is too short");
+        }
+        var user = currentAccount();
+        user.setFirstName(name);
+        repository.save(user);
+        return new UserInfoResponse(user.getId(), user.getFirstName(), user.getEmail(), false);
+    }
+
+    private User currentAccount() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || auth.getName() == null || auth.getName().isBlank()
+                || "anonymousUser".equals(auth.getName())) {
+            throw new IllegalArgumentException("Not authenticated");
+        }
+        return repository.findByEmail(auth.getName())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
     }
 }
